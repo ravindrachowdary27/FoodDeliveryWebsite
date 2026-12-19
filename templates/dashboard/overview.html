@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block title %}Kitchen overview — Ooru{% endblock %}
+{% block content %}
+<section class="page-heading section-wrap"><span class="eyebrow">STAFF ONLY · OORU OPERATIONS</span><h1>Kitchen overview</h1><p>A quick look at how the good food is moving.</p></section>
+<section class="section-wrap staff-dashboard">
+  <div class="stat-grid"><article class="stat-card"><span class="eyebrow">TOTAL SALES</span><strong>₹{{ sales|floatformat:0 }}</strong><small>Excludes cancelled orders</small></article><article class="stat-card"><span class="eyebrow">ORDERS</span><strong>{{ order_count }}</strong><small>All non-cancelled orders</small></article><article class="stat-card"><span class="eyebrow">NEEDS ATTENTION</span><strong>{{ pending_count }}</strong><small>Placed or awaiting confirmation</small></article><article class="stat-card"><span class="eyebrow">CUSTOMERS</span><strong>{{ customer_count }}</strong><small>Customers who have ordered</small></article></div>
+  <div class="staff-orders"><div class="profile-section-title"><div><span class="eyebrow">FRESH OFF THE PASS</span><h2>Recent orders</h2></div><a class="button button-primary" href="{% url 'admin:orders_order_changelist' %}">Manage orders <i class="fa-solid fa-arrow-right"></i></a></div>
+    {% for order in recent_orders %}<a class="staff-order-row" href="{% url 'admin:orders_order_change' order.pk %}"><span><strong>#{{ order.id|stringformat:"s"|slice:":8"|upper }} · {{ order.recipient_name }}</strong><small>{{ order.user.email }} · {{ order.created_at|date:"M j, g:i A" }}</small></span><span class="staff-order-right"><b>₹{{ order.total|floatformat:0 }}</b><small>{{ order.get_status_display }}</small></span></a>{% empty %}<p class="muted">No orders just yet. A little quiet before the rush.</p>{% endfor %}
+  </div>
+</section>
+{% endblock %}

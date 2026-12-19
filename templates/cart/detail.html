@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}Your bag — Ooru{% endblock %}
+{% block content %}
+<section class="page-heading section-wrap"><span class="eyebrow">A GOOD CHOICE, THIS</span><h1>Your bag</h1><p>Freshly made, just the way you like it.</p></section>
+<section class="cart-layout section-wrap">
+  <div class="cart-items">
+    {% for item in items %}<article class="cart-item" data-cart-item>
+      <div class="cart-thumb">{% if item.food.image %}<img src="{{ item.food.image.url }}" alt="{{ item.food.name }}">{% elif item.food.image_url %}<img src="{{ item.food.image_url }}" alt="{{ item.food.name }}">{% else %}<div class="thumb-fallback"><i class="fa-solid fa-bowl-food"></i></div>{% endif %}</div>
+      <div class="cart-item-info"><span class="eyebrow">{{ item.food.category.get_name_display }}</span><h2>{{ item.food.name }}</h2><p>₹{{ item.food.price|floatformat:0 }} each</p>{% if not item.food.is_available %}<span class="inline-error">Currently unavailable</span>{% endif %}</div>
+      <form class="quantity-control js-cart-update" action="{% url 'cart:update' item.id %}" method="post">{% csrf_token %}<button name="action" value="decrease" aria-label="Decrease {{ item.food.name }}">−</button><span data-item-quantity>{{ item.quantity }}</span><button name="action" value="increase" aria-label="Increase {{ item.food.name }}" {% if not item.food.is_available or item.quantity >= 99 %}disabled{% endif %}>+</button></form>
+      <strong class="cart-line-price" data-line-total>₹{{ item.line_total|floatformat:0 }}</strong>
+      <form class="js-cart-update" action="{% url 'cart:update' item.id %}" method="post">{% csrf_token %}<button class="remove-button" name="action" value="remove" aria-label="Remove {{ item.food.name }}"><i class="fa-regular fa-trash-can"></i></button></form>
+    </article>{% empty %}<div class="empty-note cart-empty"><i class="fa-solid fa-bag-shopping"></i><h2>Your bag is taking a little breather.</h2><p>Let's find something delicious to fill it.</p><a class="button button-primary" href="{% url 'menu:catalog' %}">Explore the menu</a></div>{% endfor %}
+    {% if items %}<a class="text-link continue-link" href="{% url 'menu:catalog' %}"><i class="fa-solid fa-arrow-left"></i> Keep exploring</a>{% endif %}
+  </div>
+  {% if items %}<aside class="summary-card"><span class="eyebrow">THE GOOD STUFF</span><h2>Order summary</h2><div class="summary-line"><span>Items (<span data-cart-count>{{ cart.item_count }}</span>)</span><span>₹<span data-cart-subtotal>{{ cart.subtotal|floatformat:0 }}</span></span></div><div class="summary-line"><span>Delivery</span><span class="free-label">Calculated at checkout</span></div><div class="summary-divider"></div><div class="summary-line summary-total"><strong>Subtotal</strong><strong>₹<span data-cart-subtotal>{{ cart.subtotal|floatformat:0 }}</span></strong></div><p class="summary-note"><i class="fa-solid fa-circle-info"></i> A small delivery fee may apply under ₹500.</p><a class="button button-primary button-wide" href="{% url 'orders:checkout' %}">Continue to checkout <i class="fa-solid fa-arrow-right"></i></a><div class="secure-note"><i class="fa-solid fa-shield-heart"></i> Made fresh. Delivered with care.</div></aside>{% endif %}
+</section>
+{% endblock %}

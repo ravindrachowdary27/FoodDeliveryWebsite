@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block title %}Checkout — Ooru{% endblock %}
+{% block content %}
+<section class="page-heading section-wrap"><span class="eyebrow">ALMOST AT YOUR DOOR</span><h1>Where shall we bring it?</h1><p>A few details, then your kitchen gets cooking.</p></section>
+<form method="post" class="checkout-layout section-wrap checkout-form" novalidate>{% csrf_token %}
+    {% if form.errors %}<div class="form-errors" role="alert"><strong>Please check your delivery details before placing the order.</strong><ul>{% for field in form %}{% for error in field.errors %}<li>{{ field.label }}: {{ error }}</li>{% endfor %}{% endfor %}{% for error in form.non_field_errors %}<li>{{ error }}</li>{% endfor %}</ul></div>{% endif %}
+    <div class="checkout-block"><div class="checkout-block-heading"><span class="step-number">01</span><div><h2>Delivery details</h2><p>Help us find your doorstep.</p></div></div>
+      <div class="form-grid">
+      {% for field in form %}{% if field.name != "payment_method" and field.name != "save_address" and field.name != "offer_code" %}<div class="form-field {% if field.name == 'address_line' or field.name == 'instructions' %}field-full{% endif %}"><label class="field-label" for="{{ field.id_for_label }}">{{ field.label }}</label>{{ field }}{% if field.errors %}<div class="field-error">{{ field.errors|join:", " }}</div>{% endif %}</div>{% endif %}{% endfor %}
+      </div>
+      {% if allow_save_address %}<label class="save-address-check">{{ form.save_address }} Save this address to my profile</label>{% endif %}
+    </div>
+    <div class="checkout-block"><div class="checkout-block-heading"><span class="step-number">02</span><div><h2>Payment</h2><p>Choose how you would like to pay.</p></div></div>
+      <div class="payment-choice selected"><span class="payment-radio"></span><span><strong>Cash on delivery</strong><small>Pay when your order arrives.</small></span><i class="fa-solid fa-money-bill-wave"></i></div>
+      <div class="payment-choice payment-disabled"><span class="payment-radio"></span><span><strong>UPI / online payment</strong><small>Not available yet — no payment will be collected online.</small></span><i class="fa-solid fa-lock"></i></div>
+      {% for field in form %}{% if field.name == "payment_method" %}{{ field }}{% endif %}{% endfor %}
+    </div>
+    <div class="checkout-commit"><i class="fa-solid fa-heart"></i><span>Your meal will be cooked fresh after you place your order.</span></div>
+    <button class="button button-primary button-wide checkout-submit" type="submit">Place order · ₹{{ total|floatformat:0 }} <i class="fa-solid fa-arrow-right"></i></button>
+  </form>
+  <aside class="summary-card checkout-summary"><span class="eyebrow">YOUR ORDER</span><h2>A lovely choice.</h2>
+    {% for item in items %}<div class="checkout-item"><span><strong>{{ item.food.name }}</strong><small>{{ item.quantity }} × ₹{{ item.food.price|floatformat:0 }}</small></span><strong>₹{{ item.line_total|floatformat:0 }}</strong></div>{% endfor %}
+    <div class="offer-form"><span class="offer-field">{{ form.offer_code }}</span><button type="submit" name="apply_offer" value="1">Apply</button></div>
+    {% if form.offer_code.errors %}<div class="field-error">{{ form.offer_code.errors|join:", " }}</div>{% endif %}
+    <div class="summary-line"><span>Subtotal</span><span>₹{{ subtotal|floatformat:0 }}</span></div><div class="summary-line"><span>Delivery</span><span>{% if delivery_charge == 0 %}<span class="free-label">Free</span>{% else %}₹{{ delivery_charge|floatformat:0 }}{% endif %}</span></div>
+    {% if discount %}<div class="summary-line"><span>Offer discount</span><span class="free-label">− ₹{{ discount|floatformat:0 }}</span></div>{% endif %}
+    <div class="summary-divider"></div><div class="summary-line summary-total"><strong>Total</strong><strong>₹{{ total|floatformat:0 }}</strong></div>
+    <p class="summary-note"><i class="fa-solid fa-circle-info"></i> Free delivery on orders above ₹500.</p>
+    <button class="button button-primary button-wide checkout-submit" type="submit">Place order · ₹{{ total|floatformat:0 }} <i class="fa-solid fa-arrow-right"></i></button>
+  </aside>
+</form>
+{% endblock %}

@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block title %}{% if category %}{{ category.get_name_display }}{% else %}The menu{% endif %} — Ooru{% endblock %}
+{% block content %}
+<section class="catalog-hero"><span class="eyebrow eyebrow-light">MADE FRESH IN OUR KITCHEN</span><h1>{% if category %}{{ category.get_name_display }}{% else %}A table full of <em>good things.</em>{% endif %}</h1><p>From a crisp dosa to a comforting meal, find your next favourite.</p></section>
+<section class="catalog-layout section-wrap">
+  <aside class="filter-panel"><div class="filter-title"><h2>Find your plate</h2><i class="fa-solid fa-sliders"></i></div><form method="get" action="{% url 'menu:catalog' %}" id="filters">
+    <label class="field-label" for="filter-search">Search dishes</label><input id="filter-search" name="q" value="{{ query }}" placeholder="Try “dosa”">
+    <fieldset><legend>Meal time</legend><label class="check-row"><input type="radio" name="category" value="" {% if not selected_category %}checked{% endif %}> All day</label>{% for c in categories %}<label class="check-row"><input type="radio" name="category" value="{{ c.name }}" {% if selected_category == c.name %}checked{% endif %}> {{ c.get_name_display }}</label>{% endfor %}</fieldset>
+    <fieldset><legend>Curate your menu</legend><label class="check-row"><input type="checkbox" name="available" value="1" {% if available_only %}checked{% endif %}> Available now</label><label class="check-row"><input type="checkbox" name="popular" value="1" {% if popular_only %}checked{% endif %}> Local favourites</label></fieldset>
+    <label class="field-label" for="sort-menu">Sort by</label><select name="sort" id="sort-menu"><option value="">Recommended</option><option value="price" {% if sort == "price" %}selected{% endif %}>Price: low to high</option><option value="-price" {% if sort == "-price" %}selected{% endif %}>Price: high to low</option><option value="-rating" {% if sort == "-rating" %}selected{% endif %}>Top rated</option><option value="name" {% if sort == "name" %}selected{% endif %}>Name: A to Z</option></select>
+    <button class="button button-primary button-wide" type="submit">Show dishes</button><a class="filter-reset" href="{% url 'menu:catalog' %}">Clear filters</a>
+  </form></aside>
+  <div class="catalog-results"><div class="results-heading"><div><span class="eyebrow">{% if category %}{{ category.get_name_display|upper }}{% else %}OUR FULL MENU{% endif %}</span><h2>{% if query %}Results for “{{ query }}”{% else %}Made with a little extra love{% endif %}</h2></div><span class="result-count">{{ items|length }} dishes</span></div>
+    <div class="food-grid">{% for food in items %}{% include "menu/_food_card.html" with food=food %}{% empty %}<div class="empty-note empty-results"><i class="fa-solid fa-bowl-food"></i><h3>No dishes found just yet.</h3><p>Try a different search or clear your filters.</p><a class="button button-primary" href="{% url 'menu:catalog' %}">See full menu</a></div>{% endfor %}</div>
+  </div>
+</section>
+{% endblock %}

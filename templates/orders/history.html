@@ -1,0 +1,6 @@
+{% extends "base.html" %}
+{% block title %}Your orders — Ooru{% endblock %}
+{% block content %}
+<section class="page-heading section-wrap"><span class="eyebrow">A LITTLE NOSTALGIA</span><h1>Your orders</h1><p>The good things you've shared with us.</p></section>
+<section class="history-list section-wrap">{% for order in orders %}<a class="history-card" href="{% url 'orders:tracking' order.id %}"><div class="history-icon"><i class="fa-solid fa-bowl-food"></i></div><div class="history-info"><span class="eyebrow">ORDER #{{ order.id|stringformat:"s"|slice:":8"|upper }} · {{ order.created_at|date:"M j, Y" }}</span><h2>{% for item in order.items.all %}{{ item.food_name }}{% if not forloop.last %}, {% endif %}{% endfor %}</h2><p>{{ order.items.count }} dish{{ order.items.count|pluralize }} · {{ order.get_status_display }}</p></div><div class="history-total"><strong>₹{{ order.total|floatformat:0 }}</strong><span>View order <i class="fa-solid fa-arrow-right"></i></span></div></a>{% empty %}<div class="empty-note"><i class="fa-solid fa-receipt"></i><h2>No orders on the table yet.</h2><p>When you find a favourite, we'll remember it here.</p><a class="button button-primary" href="{% url 'menu:catalog' %}">Find your first favourite</a></div>{% endfor %}</section>
+{% endblock %}
